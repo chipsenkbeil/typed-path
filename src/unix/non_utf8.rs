@@ -82,11 +82,22 @@ impl Encoding for UnixEncoding {
         // to the end with a separator inbetween
         if Self::components(path).is_absolute() {
             current_path.clear();
-        } else if !current_path.is_empty() && !current_path.ends_with(&[SEPARATOR as u8]) {
+            current_path.extend_from_slice(path);
+        } else {
+            Self::push_component(current_path, path);
+        }
+    }
+
+    fn push_component(current_path: &mut Vec<u8>, component: &[u8]) {
+        if component.is_empty() {
+            return;
+        }
+
+        if !current_path.is_empty() && !current_path.ends_with(&[SEPARATOR as u8]) {
             current_path.push(SEPARATOR as u8);
         }
 
-        current_path.extend_from_slice(path);
+        current_path.extend_from_slice(component);
     }
 
     fn push_checked(current_path: &mut Vec<u8>, path: &[u8]) -> Result<(), CheckedPathError> {

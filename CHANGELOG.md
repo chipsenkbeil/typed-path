@@ -7,6 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+* Fix `normalize` dropping a Windows path's prefix and root when a component contains a
+  colon, such as `C:\data\a:stream`, which returned the relative path `a:stream`
+
 ## [0.13.0] - 2026-10-19
 
 * Add optional `serde` feature to serialize and deserialize paths (#66)

@@ -624,7 +624,11 @@ where
         let mut path = PathBuf::<T>::new();
 
         for component in components {
-            path.push(component.as_bytes());
+            if component.is_normal() {
+                path.push_component(component.as_bytes());
+            } else {
+                path.push(component.as_bytes());
+            }
         }
 
         path

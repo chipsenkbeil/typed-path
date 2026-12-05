@@ -579,7 +579,11 @@ where
         let mut path = Utf8PathBuf::<T>::new();
 
         for component in components {
-            path.push(component.as_str());
+            if component.is_normal() {
+                path.push_component(component.as_str());
+            } else {
+                path.push(component.as_str());
+            }
         }
 
         path
@@ -1612,5 +1616,54 @@ mod tests {
         let bytes = vec![b'"', b'f', b'o', b'o', b'\\', 0xff, b'"'];
 
         assert!(serde_json::from_slice::<&Utf8WindowsPath>(&bytes).is_err());
+    }
+}
+
+#[cfg(test)]
+mod normalize_windows_prefix_tests {
+    use crate::{Utf8WindowsPath, Utf8WindowsPathBuf};
+
+    #[test]
+    fn normalize_should_preserve_prefix_when_a_component_contains_a_colon() {
+        assert_eq!(
+            Utf8WindowsPath::new(r"C:\data\a:stream").normalize(),
+            Utf8WindowsPathBuf::from(r"C:\data\a:stream"),
+        );
+        assert_eq!(
+            Utf8WindowsPath::new(r"\\server\share\a:stream").normalize(),
+            Utf8WindowsPathBuf::from(r"\\server\share\a:stream"),
+        );
+        assert_eq!(
+            Utf8WindowsPath::new(r"C:data\a:stream").normalize(),
+            Utf8WindowsPathBuf::from(r"C:data\a:stream"),
+        );
+    }
+
+    #[test]
+    fn normalize_should_preserve_prefix_for_non_utf8_paths() {
+        use crate::WindowsPath;
+
+        assert_eq!(
+            WindowsPath::new(br"C:\data\a:stream")
+                .normalize()
+                .as_bytes(),
+            br"C:\data\a:stream",
+        );
+    }
+
+    #[test]
+    fn normalize_should_keep_absolute_paths_absolute() {
+        for path in [
+            r"C:\a:b",
+            r"C:\data\a:b",
+            r"\\server\share\a:b",
+            r"\\?\C:\a:b",
+        ] {
+            let normalized = Utf8WindowsPath::new(path).normalize();
+            assert!(
+                normalized.is_absolute(),
+                "{path} normalized to {normalized}, which is no longer absolute"
+            );
+        }
     }
 }

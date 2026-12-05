@@ -179,6 +179,10 @@ where
     /// path.push("/etc");
     /// assert_eq!(path, Utf8PathBuf::from("/etc"));
     /// ```
+    pub(crate) fn push_component(&mut self, component: &str) {
+        T::push_component(&mut self.inner, component);
+    }
+
     pub fn push<P: AsRef<Utf8Path<T>>>(&mut self, path: P) {
         T::push(&mut self.inner, path.as_ref().as_str());
     }

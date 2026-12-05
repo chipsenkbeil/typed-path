@@ -35,6 +35,14 @@ pub trait Encoding: private::Sealed {
     /// Pushes a byte slice (`path`) onto the an existing path (`current_path`)
     fn push(current_path: &mut Vec<u8>, path: &[u8]);
 
+    /// Appends a single component (`component`) to the end of an existing path
+    /// (`current_path`), treating it literally rather than as a path of its own
+    ///
+    /// Unlike [`Encoding::push`], a component that would otherwise be parsed as a path
+    /// with a prefix, such as `a:stream` on Windows, is appended to the existing path
+    /// instead of replacing it.
+    fn push_component(current_path: &mut Vec<u8>, component: &[u8]);
+
     /// Like [`Encoding::push`], but enforces several new rules:
     ///
     /// 1. `path` cannot contain a prefix component.

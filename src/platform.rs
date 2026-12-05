@@ -91,6 +91,10 @@ mod non_utf8 {
             <NativeEncoding as Encoding>::push(current_path, path);
         }
 
+        fn push_component(current_path: &mut Vec<u8>, component: &[u8]) {
+            <NativeEncoding as Encoding>::push_component(current_path, component);
+        }
+
         fn push_checked(current_path: &mut Vec<u8>, path: &[u8]) -> Result<(), CheckedPathError> {
             <NativeEncoding as Encoding>::push_checked(current_path, path)
         }
@@ -241,6 +245,10 @@ mod utf8 {
 
         fn push(current_path: &mut String, path: &str) {
             <Utf8NativeEncoding as Utf8Encoding>::push(current_path, path);
+        }
+
+        fn push_component(current_path: &mut String, component: &str) {
+            <Utf8NativeEncoding as Utf8Encoding>::push_component(current_path, component);
         }
 
         fn push_checked(current_path: &mut String, path: &str) -> Result<(), CheckedPathError> {

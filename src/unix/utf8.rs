@@ -43,6 +43,12 @@ impl Utf8Encoding for Utf8UnixEncoding {
         }
     }
 
+    fn push_component(current_path: &mut String, component: &str) {
+        unsafe {
+            UnixEncoding::push_component(current_path.as_mut_vec(), component.as_bytes());
+        }
+    }
+
     fn push_checked(current_path: &mut String, path: &str) -> Result<(), CheckedPathError> {
         unsafe { UnixEncoding::push_checked(current_path.as_mut_vec(), path.as_bytes()) }
     }

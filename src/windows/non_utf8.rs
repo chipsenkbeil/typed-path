@@ -180,18 +180,27 @@ impl Encoding for WindowsEncoding {
             current_path.truncate(len);
             current_path.extend_from_slice(path);
         } else {
-            // NOTE: From std lib, there's a check that the prefix len == path len, which
-            //       would imply having no other
-            let needs_sep = (!current_path.is_empty()
-                && !current_path.ends_with(&[SEPARATOR as u8]))
-                && !Self::components(current_path).is_only_disk();
-
-            if needs_sep {
-                current_path.push(SEPARATOR as u8);
-            }
-
-            current_path.extend_from_slice(path);
+            Self::push_component(current_path, path);
         }
+    }
+
+    fn push_component(current_path: &mut Vec<u8>, component: &[u8]) {
+        if component.is_empty() {
+            return;
+        }
+
+        // NOTE: The component is appended literally, so it is never parsed as a path of its
+        //       own. That matters for components containing a colon, such as `a:stream`, which
+        //       would otherwise be seen as having a prefix and replace the existing path.
+        let needs_sep = !current_path.is_empty()
+            && !current_path.ends_with(&[SEPARATOR as u8])
+            && !Self::components(current_path).is_only_disk();
+
+        if needs_sep {
+            current_path.push(SEPARATOR as u8);
+        }
+
+        current_path.extend_from_slice(component);
     }
 
     fn push_checked(current_path: &mut Vec<u8>, path: &[u8]) -> Result<(), CheckedPathError> {
