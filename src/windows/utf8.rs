@@ -246,4 +246,27 @@ mod tests {
         );
         assert_eq!(current_path, r"\some\path\abc\..\def\.");
     }
+
+    #[test]
+    fn normalize_should_preserve_prefix_when_component_contains_colon() {
+        use crate::{Utf8WindowsPath, WindowsPath};
+
+        let cases = [
+            (r"C:\data\a:stream", r"C:\data\a:stream", true),
+            (r"C:\data\sub\..\a:stream", r"C:\data\a:stream", true),
+            (r"\\server\share\a:stream", r"\\server\share\a:stream", true),
+            (r"C:data\a:stream", r"C:data\a:stream", false),
+            (r"\\?\C:\a:b", r"\\?\C:\a:b", true),
+        ];
+
+        for (input, expected, expected_abs) in cases {
+            let utf8_norm = Utf8WindowsPath::new(input).normalize();
+            assert_eq!(utf8_norm.as_str(), expected, "utf8 input: {input}");
+            assert_eq!(utf8_norm.is_absolute(), expected_abs, "utf8 input: {input}");
+
+            let bytes_norm = WindowsPath::new(input.as_bytes()).normalize();
+            assert_eq!(bytes_norm.as_bytes(), expected.as_bytes(), "bytes input: {input}");
+            assert_eq!(bytes_norm.is_absolute(), expected_abs, "bytes input: {input}");
+        }
+    }
 }

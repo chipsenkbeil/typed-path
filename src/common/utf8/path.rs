@@ -577,9 +577,21 @@ where
         }
 
         let mut path = Utf8PathBuf::<T>::new();
+        let mut prev_was_normal = false;
 
         for component in components {
-            path.push(component.as_str());
+            if component.is_normal() && !path.inner.is_empty() {
+                if prev_was_normal {
+                    path.inner.push_str(
+                        <<T::Components<'_> as Utf8Components<'_>>::Component as Utf8Component<'_>>::root()
+                            .as_str(),
+                    );
+                }
+                path.inner.push_str(component.as_str());
+            } else {
+                path.push(component.as_str());
+            }
+            prev_was_normal = component.is_normal();
         }
 
         path
