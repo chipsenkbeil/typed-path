@@ -622,9 +622,21 @@ where
         }
 
         let mut path = PathBuf::<T>::new();
+        let mut prev_was_normal = false;
 
         for component in components {
-            path.push(component.as_bytes());
+            if component.is_normal() && !path.inner.is_empty() {
+                if prev_was_normal {
+                    path.inner.extend_from_slice(
+                        <<T::Components<'_> as Components<'_>>::Component as Component<'_>>::root()
+                            .as_bytes(),
+                    );
+                }
+                path.inner.extend_from_slice(component.as_bytes());
+            } else {
+                path.push(component.as_bytes());
+            }
+            prev_was_normal = component.is_normal();
         }
 
         path
